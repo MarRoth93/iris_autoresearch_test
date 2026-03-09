@@ -39,7 +39,7 @@ import matplotlib.pyplot as plt
 # ---------------------------------------------------------------------------
 
 SEED = 42
-TIME_BUDGET = 15.0
+TIME_BUDGET = 60.0
 TRAIN_FRACTION = 0.60
 VAL_FRACTION = 0.20
 TEST_FRACTION = 0.20

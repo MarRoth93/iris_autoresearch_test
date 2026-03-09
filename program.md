@@ -94,7 +94,7 @@ d4e5f6g	0.000000	0.0	crash	broken gradient update
 
 ## Loop
 
-Loop forever until the human interrupts you:
+run 20 experiments:
 
 1. Check the current branch and commit.
 2. Modify `train.py` with one clear experiment.
