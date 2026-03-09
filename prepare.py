@@ -39,10 +39,12 @@ import matplotlib.pyplot as plt
 # ---------------------------------------------------------------------------
 
 SEED = 42
-TIME_BUDGET = 60.0
-TRAIN_FRACTION = 0.60
+TIME_BUDGET = 15.0
+TRAIN_FRACTION = 0.70
 VAL_FRACTION = 0.20
-TEST_FRACTION = 0.20
+TEST_FRACTION = 0.10
+AUGMENT_COPIES = 1
+AUGMENT_NOISE_STD = 0.05
 CACHE_DIR = Path(os.environ.get("IRIS_AUTORESEARCH_CACHE", ".iris_cache")).expanduser().resolve()
 DATA_PATH = CACHE_DIR / "iris_prepared.npz"
 DEFAULT_OUTPUT_DIR = Path("iris_outputs")
@@ -59,7 +61,31 @@ class PreparedData:
     class_names: np.ndarray
 
 
-def prepare_data(force: bool = False) -> Path:
+def augment_training_data(
+    features: np.ndarray,
+    labels: np.ndarray,
+    num_copies: int,
+    noise_std: float,
+    seed: int = SEED,
+) -> tuple[np.ndarray, np.ndarray]:
+    if num_copies <= 0 or noise_std <= 0.0:
+        return features, labels
+
+    rng = np.random.default_rng(seed)
+    augmented_features = [features]
+    augmented_labels = [labels]
+
+    for _ in range(num_copies):
+        noise = rng.normal(0.0, noise_std, size=features.shape)
+        augmented_features.append(features + noise)
+        augmented_labels.append(labels.copy())
+
+    return np.vstack(augmented_features), np.concatenate(augmented_labels)
+
+
+def prepare_data(
+    force: bool = False,
+) -> Path:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     if DATA_PATH.exists() and not force:
         return DATA_PATH
@@ -88,6 +114,12 @@ def prepare_data(force: bool = False) -> Path:
     x_train = scaler.fit_transform(x_train)
     x_val = scaler.transform(x_val)
     x_test = scaler.transform(x_test)
+    x_train, y_train = augment_training_data(
+        x_train,
+        y_train,
+        num_copies=AUGMENT_COPIES,
+        noise_std=AUGMENT_NOISE_STD,
+    )
 
     np.savez(
         DATA_PATH,
@@ -98,6 +130,8 @@ def prepare_data(force: bool = False) -> Path:
         x_test=x_test,
         y_test=y_test,
         class_names=iris.target_names,
+        augment_copies=np.array(AUGMENT_COPIES, dtype=np.int64),
+        augment_noise_std=np.array(AUGMENT_NOISE_STD, dtype=np.float64),
     )
     return DATA_PATH
 
@@ -212,6 +246,11 @@ def main() -> None:
         f"train={data.x_train.shape[0]} "
         f"val={data.x_val.shape[0]} "
         f"test={data.x_test.shape[0]}"
+    )
+    print(
+        "Augmentation: "
+        f"copies={AUGMENT_COPIES} "
+        f"noise_std={AUGMENT_NOISE_STD:.3f}"
     )
     print(f"Time budget per training run: {TIME_BUDGET:.1f}s")
 

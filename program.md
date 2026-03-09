@@ -1,13 +1,13 @@
 # iris autoresearch
 
-This repository adapts Karpathy's `autoresearch` workflow to the Iris classification task.
+This is an experiment to have the LLM do its own research.
 
 ## Setup
 
 To start a new research run, work with the human to:
 
 1. Agree on a run tag, preferably based on today's date, for example `mar9`.
-2. Create a dedicated branch from current `master`:
+2. Create a dedicated branch from current `main`:
    `git checkout -b autoresearch/<tag>`
 3. Read the in-scope files:
    - `README.md`
@@ -43,6 +43,8 @@ Simplicity criterion:
 
 The first run:
 - Establish the baseline before trying new ideas.
+
+**Exploration diversity**: Don't just tweak hyperparameters. Alternate between categories: architecture (depth, width, attention), optimization (LR, batch size, schedules), regularization, and simplification (removing components). If your last 3 experiments were all in the same category, try a different one.
 
 ## Output format
 
@@ -94,7 +96,7 @@ d4e5f6g	0.000000	0.0	crash	broken gradient update
 
 ## Loop
 
-run 20 experiments:
+run 10 experiments:
 
 1. Check the current branch and commit.
 2. Modify `train.py` with one clear experiment.
@@ -114,4 +116,4 @@ Crashes:
 - If the idea itself is bad, log a crash, revert, and move on.
 
 Never stop:
-- Once setup is complete, do not pause waiting for the human after each run.
+- Once setup is complete, do not pause waiting for the human after each run. 

@@ -5,3 +5,4 @@ __pycache__/
 run.log
 results.tsv
 iris_outputs/
+firebase-debug.log
